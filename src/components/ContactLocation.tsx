@@ -185,7 +185,7 @@ export const ContactLocation: React.FC = () => {
             href={CONTACT_DETAILS.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#264A5C] px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#1d3a48] hover:-translate-y-0.5 active:scale-[0.98]"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#1DB954] hover:-translate-y-0.5 active:scale-[0.98] active:bg-[#128C7E]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>Launch WhatsApp Conversation</span>

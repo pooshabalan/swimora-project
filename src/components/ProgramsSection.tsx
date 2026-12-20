@@ -167,7 +167,7 @@ const ProgramShowcaseCard: React.FC<ProgramShowcaseCardProps> = ({
             <button
               type="button"
               onClick={() => onWhatsAppClick?.(program.title)}
-              className="group/wa inline-flex items-center justify-center gap-2 rounded-xl border border-[#264A5C]/40 bg-transparent px-5 py-3 text-sm font-bold text-[#264A5C] transition-all duration-200 hover:bg-[#A3D1E8]/35 hover:border-[#264A5C] active:scale-[0.98] active:bg-[#A3D1E8]/50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264A5C]"
+              className="group/wa inline-flex items-center justify-center gap-2 rounded-xl border border-[#128C7E]/30 bg-[#25D366] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#1DB954] active:scale-[0.98] active:bg-[#128C7E] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
             >
               <MessageCircle
                 className="h-4 w-4 transition-transform duration-200 group-hover/wa:scale-110"

@@ -1,5 +1,11 @@
-import React, { useState, useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'motion/react';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useMotionValue,
+} from 'motion/react';
 import { Check, ArrowRight } from 'lucide-react';
 import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
 import {
@@ -41,7 +47,30 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   onSelectPlan,
 }) => {
   const [billing, setBilling] = useState<BillingCycle>('monthly');
+  const [isInViewport, setIsInViewport] = useState<boolean>(true);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [activeSlide, setActiveSlide] = useState<number>(0);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInViewport(entry.isIntersecting),
+      { threshold: 0.02 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -64,6 +93,42 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
     damping: 26,
     mass: 0.4,
   });
+
+  // Mobile horizontal swipe progress (0 -> 0.5 -> 1) maps water level:
+  // Card 1: ~30% water (y = 70%), Card 2: ~60% water (y = 40%), Card 3: ~95% water (y = 5%)
+  const mobileSwipeProgress = useMotionValue(0);
+  const mobileRawWaterY = useTransform(
+    mobileSwipeProgress,
+    [0, 0.5, 1],
+    ['70%', '40%', '5%']
+  );
+  const mobileWaterY = useSpring(mobileRawWaterY, {
+    stiffness: 140,
+    damping: 24,
+    mass: 0.4,
+  });
+
+  const handleMobileCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) return;
+    const progress = Math.min(1, Math.max(0, el.scrollLeft / maxScroll));
+    mobileSwipeProgress.set(progress);
+    const nextIndex = Math.round(progress * (MEMBERSHIP_PLANS.length - 1));
+    if (nextIndex !== activeSlide) {
+      setActiveSlide(nextIndex);
+    }
+  };
+
+  const scrollToSlide = (index: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    el.scrollTo({
+      left: index * el.clientWidth,
+      behavior: 'smooth',
+    });
+  };
 
   const formatPrice = (plan: MembershipPlan) => {
     if (billing === 'monthly') {
@@ -92,7 +157,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
         {/* Horizontal Scroll-Driven Water Layer anchored to the visible panel */}
         <motion.div
           aria-hidden="true"
-          style={{ y: waterY }}
+          style={{ y: isMobile ? mobileWaterY : waterY }}
           className="pointer-events-none absolute inset-0 z-0 will-change-transform"
         >
           {/* Pale bubbles drifting just above the water surface (unclipped) */}
@@ -115,11 +180,12 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
             ))}
           </div>
 
-          {/* Broad Curved Crests + Second Offset Wave + Thin Travelling Highlight */}
+          {/* Broad Curved Crests + Three Overlapping Organic Wave Layers + Travelling Highlight */}
           <div className="relative w-full h-14 sm:h-20 -translate-y-[94%] overflow-hidden">
             <svg
               viewBox="0 0 1440 80"
               preserveAspectRatio="none"
+              style={{ animationPlayState: isInViewport ? 'running' : 'paused' }}
               className="absolute bottom-0 left-0 w-[200%] h-full animate-wave-slow text-[#A3D1E8]/65"
             >
               <path
@@ -130,6 +196,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
             <svg
               viewBox="0 0 1440 80"
               preserveAspectRatio="none"
+              style={{ animationPlayState: isInViewport ? 'running' : 'paused' }}
               className="absolute bottom-0 left-0 w-[200%] h-full animate-wave-medium text-[#5BA6CC]/55"
             >
               <path
@@ -137,10 +204,22 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
                 fill="currentColor"
               />
             </svg>
+            <svg
+              viewBox="0 0 1440 80"
+              preserveAspectRatio="none"
+              style={{ animationPlayState: isInViewport ? 'running' : 'paused' }}
+              className="absolute bottom-0 left-0 w-[200%] h-full animate-wave-fast text-[#3b8db8]/50"
+            >
+              <path
+                d="M0,54 C180,26 420,76 720,52 C1020,28 1260,74 1440,54 L1440,80 L0,80 Z"
+                fill="currentColor"
+              />
+            </svg>
             {/* Thin travelling surface highlight */}
             <svg
               viewBox="0 0 1440 80"
               preserveAspectRatio="none"
+              style={{ animationPlayState: isInViewport ? 'running' : 'paused' }}
               className="absolute bottom-0 left-0 w-[200%] h-full animate-wave-fast text-white/45"
             >
               <path
@@ -239,8 +318,107 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
             </div>
           </div>
 
-          {/* Aceternity Bento Grid adapted to 3 equal-width cards with 32px desktop gap */}
-          <BentoGrid className="max-w-[1220px] md:auto-rows-auto md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          {/* Mobile Horizontal Scroll-Snap Carousel (< md): One complete card at a time, swipe-controlled water */}
+          <div className="md:hidden">
+            <div
+              ref={carouselRef}
+              onScroll={handleMobileCarouselScroll}
+              className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Membership plans carousel"
+            >
+              {MEMBERSHIP_PLANS.map((plan) => {
+                const priceInfo = formatPrice(plan);
+                return (
+                  <div
+                    key={plan.id}
+                    className={`w-full shrink-0 snap-center rounded-2xl border p-5 backdrop-blur-md flex flex-col justify-between ${
+                      plan.featured
+                        ? 'border-[#264A5C]/45 bg-white/92 shadow-[0_14px_34px_rgba(38,74,92,0.16)]'
+                        : 'border-[#264A5C]/15 bg-white/86'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h3 className="text-lg font-black text-[#264A5C]">
+                          {plan.name}
+                        </h3>
+                        {plan.badge && (
+                          <span className="shrink-0 rounded-full bg-[#A3D1E8]/50 border border-[#264A5C]/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.12em] uppercase text-[#264A5C]">
+                            {plan.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-baseline gap-1.5 flex-wrap mb-2">
+                        <span className="text-2xl font-black text-[#264A5C]">
+                          {priceInfo.amount}
+                        </span>
+                        <span className="text-xs font-bold text-[#264A5C]/75">
+                          {priceInfo.period}
+                        </span>
+                      </div>
+
+                      <p className="text-xs font-semibold text-[#264A5C]/85 pb-2 mb-3 border-b border-[#264A5C]/15">
+                        {plan.audience}
+                      </p>
+
+                      <ul className="space-y-1.5 mb-4 font-normal">
+                        {plan.benefits.map((benefit) => (
+                          <li key={benefit} className="flex items-start gap-2">
+                            <Check
+                              className="h-3.5 w-3.5 text-[#264A5C] shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span className="text-xs text-[#264A5C]/90 leading-snug">
+                              {benefit}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectPlan?.(plan.name, billing)}
+                      className={`group w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264A5C] ${
+                        plan.featured
+                          ? 'bg-[#264A5C] text-white hover:bg-[#1d3a48]'
+                          : 'border border-[#264A5C]/45 bg-transparent text-[#264A5C] hover:bg-[#264A5C]/10 hover:border-[#264A5C]'
+                      }`}
+                    >
+                      <span>Select &amp; Enquire</span>
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Pagination Dots */}
+            <div className="mt-3 flex items-center justify-center gap-2" role="tablist" aria-label="Membership plan slides">
+              {MEMBERSHIP_PLANS.map((plan, idx) => (
+                <button
+                  key={plan.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === idx}
+                  aria-label={`View ${plan.name}`}
+                  onClick={() => scrollToSlide(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    activeSlide === idx
+                      ? 'w-6 bg-[#264A5C]'
+                      : 'w-2 bg-[#264A5C]/30 hover:bg-[#264A5C]/50'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop Aceternity Bento Grid adapted to 3 equal-width cards with 32px desktop gap */}
+          <BentoGrid className="hidden md:grid max-w-[1220px] md:auto-rows-auto md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
             {MEMBERSHIP_PLANS.map((plan) => {
               const priceInfo = formatPrice(plan);
               return (

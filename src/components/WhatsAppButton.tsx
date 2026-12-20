@@ -19,11 +19,13 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({ onClick }) => {
         {/* Two Concentric Expanding Light-Green Pulse Rings */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full bg-[#4ade80] animate-whatsapp-pulse-1"
+          className="pointer-events-none absolute inset-0 rounded-full animate-whatsapp-pulse-1"
+          style={{ backgroundColor: 'rgba(37, 211, 102, 0.25)' }}
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full bg-[#86efac] animate-whatsapp-pulse-2"
+          className="pointer-events-none absolute inset-0 rounded-full animate-whatsapp-pulse-2"
+          style={{ backgroundColor: 'rgba(37, 211, 102, 0.25)' }}
         />
 
         {/* Main Circular WhatsApp Button */}
@@ -31,7 +33,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({ onClick }) => {
           type="button"
           onClick={onClick}
           aria-label="Enquire on WhatsApp"
-          className="relative z-10 inline-flex h-12 w-12 sm:h-[58px] sm:w-[58px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_6px_22px_rgba(37,211,102,0.45)] animate-whatsapp-breathe transition-all duration-200 hover:bg-[#2be06e] hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#86efac]"
+          className="relative z-10 inline-flex h-12 w-12 sm:h-[58px] sm:w-[58px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_6px_22px_rgba(37,211,102,0.45)] animate-whatsapp-breathe transition-all duration-200 hover:bg-[#1DB954] hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/60"
         >
           {/* Official White WhatsApp Logo SVG */}
           <svg

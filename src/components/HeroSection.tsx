@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
-import heroVideo from '../assets/hero section vd.mp4';
-import heroPoster from '../assets/hero.png';
-import dolphineImg from '../assets/cute-dolphin-swimming-cartoon-vector-icon-illustration-animal-nature-icon-isolated-flat-vector_138676-14865-Photoroom.png';
+import heroVideo from '../assets/hero/hero-bg-vd.mp4';
+import heroPoster from '../assets/hero/hero-bg.jpg.jpeg';
+import dolphineImg from '../assets/hero/cute-dolphin-swimming-cartoon-vector-icon-illustration-animal-nature-icon-isolated-flat-vector_138676-14865-Photoroom.png';
 import { useBidirectionalDolphin } from '../hooks/useBidirectionalDolphin';
 
 const DYNAMIC_PHRASES: readonly string[] = [
@@ -24,6 +24,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const [phraseIndex, setPhraseIndex] = useState<number>(0);
   const [activeCta, setActiveCta] = useState<'explore' | 'enquire'>('explore');
+  const [isVideoReady, setIsVideoReady] = useState<boolean>(false);
+  const [hasVideoError, setHasVideoError] = useState<boolean>(false);
 
   const {
     x: ctaDolphinX,
@@ -52,21 +54,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       id="home"
       className="relative min-h-screen w-full flex items-center overflow-hidden bg-[#264A5C]"
     >
-      {/* Background Video with Poster Fallback */}
+      {/* Temporary Background Image + Smooth Transition to Hero Video */}
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <video
-          className="h-full w-full object-cover object-center animate-video-zoom"
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster={heroPoster}
-        >
-          <source src={heroVideo} type="video/mp4" />
-        </video>
+        <img
+          src={heroPoster}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
 
-        {/* Subtle localized dark gradient behind left-aligned text only; preserves natural video colours */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/20 to-transparent" />
+        {!hasVideoError && (
+          <video
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-400 ease-out ${
+              isVideoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster={heroPoster}
+            onCanPlay={() => setIsVideoReady(true)}
+            onLoadedData={() => setIsVideoReady(true)}
+            onError={() => setHasVideoError(true)}
+          >
+            <source src={heroVideo} type="video/mp4" />
+          </video>
+        )}
+
+        {/* Minimal black readability overlay + subtle left-to-right gradient; preserves natural cyan/blue water */}
+        <div className="absolute inset-0 bg-black/20 bg-gradient-to-r from-black/30 via-black/15 to-transparent" />
       </div>
 
       {/* Left-Aligned Hero Content */}
@@ -133,7 +148,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     triggerCtaJump('explore');
                     onExploreClick?.();
                   }}
-                  className="group animate-cta-1 inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#A3D1E8] bg-[#A3D1E8]/28 px-6 py-3.5 text-sm sm:text-base font-black text-[#162f3d] [text-shadow:0_1px_2px_rgba(255,255,255,0.8)] transition-all duration-200 hover:bg-[#A3D1E8]/50 hover:border-white hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#CCE4DC]"
+                  className="group animate-cta-1 inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-[#bde0f2] px-6 py-3.5 text-sm sm:text-base font-bold text-[#264A5C] shadow-sm transition-all duration-200 hover:bg-[#CCE4DC] hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#CCE4DC]"
                 >
                   <span>Explore Swimming Programs</span>
                   <ArrowRight
@@ -151,7 +166,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     triggerCtaJump('enquire');
                     onEnquireClick?.();
                   }}
-                  className="animate-cta-2 inline-flex items-center justify-center rounded-xl border-2 border-[#A3D1E8] bg-[#A3D1E8]/28 px-6 py-3.5 text-sm sm:text-base font-black text-[#162f3d] [text-shadow:0_1px_2px_rgba(255,255,255,0.8)] transition-all duration-200 hover:bg-[#A3D1E8]/50 hover:border-white hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A3D1E8]"
+                  className="animate-cta-2 inline-flex items-center justify-center rounded-xl border border-white/30 bg-[#bde0f2] px-6 py-3.5 text-sm sm:text-base font-bold text-[#264A5C] shadow-sm transition-all duration-200 hover:bg-[#CCE4DC] hover:scale-[1.02] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#CCE4DC]"
                 >
                   Enquire Now
                 </button>

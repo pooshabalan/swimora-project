@@ -242,7 +242,7 @@ export const Footer: React.FC<FooterProps> = ({
                   href={contact.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 font-bold text-[#CCE4DC] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2.5 rounded-lg bg-[#25D366] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1DB954] active:bg-[#128C7E] transition-colors"
                 >
                   <MessageCircle
                     className="h-4 w-4 shrink-0"

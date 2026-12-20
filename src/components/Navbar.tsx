@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Menu, X } from 'lucide-react';
-import dolphineImg from '../assets/cute-dolphin-swimming-cartoon-vector-icon-illustration-animal-nature-icon-isolated-flat-vector_138676-14865-Photoroom.png';
-import { useBidirectionalDolphin } from '../hooks/useBidirectionalDolphin';
+import whiteLogo from '../assets/hero/white-logo.png';
+import dolphineImg from '../assets/hero/cute-dolphin-swimming-cartoon-vector-icon-illustration-animal-nature-icon-isolated-flat-vector_138676-14865-Photoroom.png';
+import {
+  useBidirectionalDolphin,
+  type SwimDirection,
+} from '../hooks/useBidirectionalDolphin';
 
 export interface NavItem {
   label: string;
@@ -20,27 +24,155 @@ const NAV_ITEMS: NavItem[] = [
 
 export interface NavbarProps {
   activeSection?: string;
+  isInHero?: boolean;
   onNavigate?: (label: string) => void;
   onEnquireClick?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeSection = 'Home',
+  isInHero = true,
   onNavigate,
   onEnquireClick,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [underlineReplayKey, setUnderlineReplayKey] = useState(0);
+  const prevActiveSectionRef = useRef<string>(activeSection);
 
-  const { x, y, tilt, direction, isVisible, containerRef, setItemRef, triggerJump } =
-    useBidirectionalDolphin<HTMLLIElement, HTMLDivElement>(activeSection, [
-      mobileMenuOpen,
-    ]);
+  // Compact mobile dolphin state (only updates visibility/direction, never per-frame)
+  const [mobileDolphin, setMobileDolphin] = useState<{
+    direction: SwimDirection;
+    isVisible: boolean;
+  }>({ direction: 'right', isVisible: false });
+  const mobileTrackRef = useRef<HTMLDivElement | null>(null);
+  const mobileXRef = useRef<HTMLDivElement | null>(null);
+  const mobileYRef = useRef<HTMLImageElement | null>(null);
+  const mobilePosRef = useRef<{ x: number; y: number; tilt: number; isJumping: boolean }>({
+    x: 8,
+    y: 0,
+    tilt: 0,
+    isJumping: false,
+  });
+  const mobileAnimRef = useRef<number | null>(null);
+
+  const {
+    direction,
+    isVisible,
+    containerRef,
+    xTransformRef,
+    yTransformRef,
+    setItemRef,
+    triggerJump,
+  } = useBidirectionalDolphin<HTMLLIElement, HTMLDivElement>(activeSection, [
+    mobileMenuOpen,
+  ]);
+
+  const cancelMobileJump = useCallback(() => {
+    if (mobileAnimRef.current !== null) {
+      window.cancelAnimationFrame(mobileAnimRef.current);
+      mobileAnimRef.current = null;
+    }
+  }, []);
+
+  const triggerMobileJump = useCallback(
+    (dir: SwimDirection) => {
+      const track = mobileTrackRef.current;
+      if (!track || track.clientWidth === 0) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      cancelMobileJump();
+      const width = track.clientWidth;
+      const wasMidAir = mobilePosRef.current.isJumping;
+      const defaultStartX = dir === 'right' ? 8 : Math.max(8, width - 32);
+      const startX = wasMidAir ? mobilePosRef.current.x : defaultStartX;
+      const startY = wasMidAir ? mobilePosRef.current.y : 0;
+      const startTilt = wasMidAir ? mobilePosRef.current.tilt : 18;
+      const endX = dir === 'right' ? Math.max(8, width - 32) : 8;
+      const startTime = performance.now();
+      const duration = 820;
+
+      mobilePosRef.current.isJumping = true;
+      setMobileDolphin((prev) =>
+        prev.isVisible && prev.direction === dir
+          ? prev
+          : { direction: dir, isVisible: true }
+      );
+
+      const step = (now: number) => {
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = 0.5 - 0.5 * Math.cos(Math.PI * t);
+        const currX = startX + (endX - startX) * eased;
+        const arcY = -Math.sin(t * Math.PI) * 26;
+        const arcTilt = Math.cos(t * Math.PI) * 18;
+
+        let currY = arcY;
+        let currTilt = arcTilt;
+        if (wasMidAir) {
+          const u = Math.min(1, t / 0.35);
+          const blend = u * u * (3 - 2 * u);
+          currY = startY * (1 - blend) + arcY * blend;
+          currTilt = startTilt * (1 - blend) + arcTilt * blend;
+        }
+
+        mobilePosRef.current.x = currX;
+        mobilePosRef.current.y = currY;
+        mobilePosRef.current.tilt = currTilt;
+
+        if (mobileXRef.current && mobileYRef.current) {
+          mobileXRef.current.style.transform = `translate3d(${currX}px, 0, 0)`;
+          mobileYRef.current.style.transform = `translate3d(0, ${currY}px, 0) rotate(${currTilt}deg)`;
+        }
+
+        if (t < 1) {
+          mobileAnimRef.current = window.requestAnimationFrame(step);
+        } else {
+          mobilePosRef.current = { x: endX, y: 0, tilt: 0, isJumping: false };
+          mobileAnimRef.current = null;
+          setMobileDolphin((prev) => ({ ...prev, isVisible: false }));
+        }
+      };
+
+      mobileAnimRef.current = window.requestAnimationFrame(step);
+    },
+    [cancelMobileJump]
+  );
+
+  // Automatic scroll-spy triggered dolphin jump (only when activeSection actually changes)
+  useEffect(() => {
+    const prev = prevActiveSectionRef.current;
+    if (activeSection === prev) return;
+
+    const prevIndex = NAV_ITEMS.findIndex((item) => item.label === prev);
+    const nextIndex = NAV_ITEMS.findIndex((item) => item.label === activeSection);
+    const dir: SwimDirection =
+      nextIndex >= 0 && prevIndex >= 0 && nextIndex < prevIndex
+        ? 'left'
+        : 'right';
+
+    prevActiveSectionRef.current = activeSection;
+    setUnderlineReplayKey((k) => k + 1);
+    triggerJump(activeSection);
+    triggerMobileJump(dir);
+  }, [activeSection, triggerJump, triggerMobileJump]);
+
+  useEffect(() => {
+    return () => cancelMobileJump();
+  }, [cancelMobileJump]);
 
   const handleLinkClick = (label: string) => {
+    const prev = prevActiveSectionRef.current;
+    const prevIndex = NAV_ITEMS.findIndex((item) => item.label === prev);
+    const nextIndex = NAV_ITEMS.findIndex((item) => item.label === label);
+    const dir: SwimDirection =
+      nextIndex >= 0 && prevIndex >= 0 && nextIndex < prevIndex
+        ? 'left'
+        : 'right';
+
+    prevActiveSectionRef.current = label;
     onNavigate?.(label);
     triggerJump(label);
-    setUnderlineReplayKey((prev) => prev + 1);
+    triggerMobileJump(dir);
+    setUnderlineReplayKey((prevKey) => prevKey + 1);
     setMobileMenuOpen(false);
   };
 
@@ -48,23 +180,37 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4">
       <nav
         aria-label="Primary Navigation"
-        style={{
-          backgroundColor: 'rgb(38 74 92 / 55%)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-        }}
-        className="mx-auto max-w-7xl rounded-2xl border border-[#A3D1E8]/30 shadow-[0_8px_28px_rgba(0,0,0,0.22)] transition-colors duration-300"
+        style={
+          isInHero
+            ? {
+                backgroundColor: 'transparent',
+                backdropFilter: 'none',
+                WebkitBackdropFilter: 'none',
+              }
+            : {
+                backgroundColor: 'rgb(38 74 92 / 55%)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
+              }
+        }
+        className={`mx-auto max-w-7xl rounded-2xl border transition-all duration-350 ease-out ${
+          isInHero
+            ? 'border-transparent shadow-none'
+            : 'border-[#A3D1E8]/30 shadow-[0_8px_28px_rgba(0,0,0,0.22)]'
+        }`}
       >
         <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 gap-3">
-          {/* Swimora Text Brand */}
+          {/* Swimora Black Logo */}
           <a
             href="#home"
             onClick={() => handleLinkClick('Home')}
-            className="shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A3D1E8] rounded-lg px-1 py-0.5"
+            className="shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A3D1E8] rounded-lg"
           >
-            <span className="text-xl sm:text-2xl font-black tracking-[0.08em] text-white transition-opacity duration-200 group-hover:opacity-90">
-              SWIM<span className="text-[#A3D1E8]">ORA</span>
-            </span>
+            <img
+              src={whiteLogo}
+              alt="Swimora"
+              className="h-9 sm:h-11 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
+            />
           </a>
 
           {/* Desktop Navigation (7 exact items + Bidirectional Dolphin Track) */}
@@ -100,31 +246,27 @@ export const Navbar: React.FC<NavbarProps> = ({
               })}
             </ul>
 
-            {/* Dedicated Dolphin Track (visible only during point-to-point jump) */}
-            {isVisible && (
+            {/* Dedicated Dolphin Track (kept mounted for zero-rerender GPU transform updates) */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -bottom-0.5 left-0 right-0 h-3.5 overflow-visible transition-opacity duration-100 ${
+                isVisible ? 'opacity-100 visible' : 'opacity-0 invisible'
+              }`}
+            >
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 left-0 right-0 h-3.5 overflow-visible"
+                ref={xTransformRef}
+                className="absolute bottom-0 flex items-center will-change-transform"
               >
-                <div
-                  className="absolute bottom-0 flex items-center"
-                  style={{
-                    transform: `translateX(${x - 14}px)`,
-                  }}
-                >
-                  <div className={direction === 'right' ? '-scale-x-100' : 'scale-x-100'}>
-                    <img
-                      src={dolphineImg}
-                      alt=""
-                      style={{
-                        transform: `translateY(${y}px) rotate(${tilt}deg)`,
-                      }}
-                      className="h-7 w-auto object-contain select-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
-                    />
-                  </div>
+                <div className={direction === 'right' ? '-scale-x-100' : 'scale-x-100'}>
+                  <img
+                    ref={yTransformRef}
+                    src={dolphineImg}
+                    alt=""
+                    className="h-7 w-auto object-contain select-none will-change-transform drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+                  />
                 </div>
               </div>
-            )}
+            </div>
           </div>
 
           {/* Desktop Action Button (Enquire Now only) */}
@@ -136,6 +278,37 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Enquire Now
             </button>
+          </div>
+
+          {/* Mobile / Tablet Compact Dolphin Track in Open Center Space */}
+          <div
+            ref={mobileTrackRef}
+            aria-hidden="true"
+            className="xl:hidden pointer-events-none relative flex-1 h-8 mx-1 overflow-visible"
+          >
+            <div
+              ref={mobileXRef}
+              className={`absolute bottom-0 flex items-center will-change-transform transition-opacity duration-100 ${
+                mobileDolphin.isVisible
+                  ? 'opacity-100 visible'
+                  : 'opacity-0 invisible'
+              }`}
+            >
+              <div
+                className={
+                  mobileDolphin.direction === 'right'
+                    ? '-scale-x-100'
+                    : 'scale-x-100'
+                }
+              >
+                <img
+                  ref={mobileYRef}
+                  src={dolphineImg}
+                  alt=""
+                  className="h-6 w-auto object-contain select-none will-change-transform drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Mobile / Tablet Hamburger Toggle */}
@@ -153,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 p-2 text-white transition-colors hover:bg-white/20 cursor-pointer"
+              className="inline-flex items-center justify-center rounded-xl border border-white/25 bg-[#264A5C]/45 p-2 text-white transition-colors hover:bg-[#264A5C]/65 cursor-pointer"
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -164,11 +337,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Mobile / Tablet Dropdown Menu */}
+        {/* Mobile / Tablet Dropdown Menu (readable even when Navbar is transparent over Hero) */}
         {mobileMenuOpen && (
           <div
             id="mobile-navigation-menu"
-            className="xl:hidden border-t border-white/15 px-4 pt-3 pb-4 space-y-1.5"
+            className={`xl:hidden px-4 pt-3 pb-4 space-y-1.5 ${
+              isInHero
+                ? 'mt-2 rounded-2xl border border-[#A3D1E8]/30 bg-[#264A5C]/90 backdrop-blur-md shadow-lg'
+                : 'border-t border-white/15'
+            }`}
           >
             <ul className="space-y-1">
               {NAV_ITEMS.map((item) => {

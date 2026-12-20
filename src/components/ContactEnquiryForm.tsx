@@ -431,7 +431,7 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
                     href={buildConfirmedWhatsAppHref()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#86efac] px-4 py-2 text-xs font-extrabold text-[#052e16] transition-colors hover:bg-[#bbf7d0]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#1DB954] active:bg-[#128C7E]"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Confirm &amp; Open WhatsApp Enquiry</span>

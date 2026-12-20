@@ -38,6 +38,7 @@ const PROGRAM_TITLE_TO_OPTION: Record<string, ProgramOption> = {
 
 export function App() {
   const [activeSection, setActiveSection] = useState<string>('Home');
+  const [isInHero, setIsInHero] = useState<boolean>(true);
   const [selectedProgramCategory, setSelectedProgramCategory] =
     useState<ProgramCategory>('All Programs');
   const [enquiryContext, setEnquiryContext] = useState<EnquiryContext>({
@@ -92,10 +93,29 @@ export function App() {
     return () => observer.disconnect();
   }, []);
 
+  // Reliable Hero boundary detection based on actual #home element position vs navbar height
+  useEffect(() => {
+    const checkHeroBoundary = () => {
+      const homeEl = document.getElementById('home');
+      if (!homeEl) return;
+      const rect = homeEl.getBoundingClientRect();
+      setIsInHero(rect.bottom > 84);
+    };
+
+    checkHeroBoundary();
+    window.addEventListener('scroll', checkHeroBoundary, { passive: true });
+    window.addEventListener('resize', checkHeroBoundary, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', checkHeroBoundary);
+      window.removeEventListener('resize', checkHeroBoundary);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen w-full bg-[#264A5C] text-white selection:bg-[#A3D1E8] selection:text-[#264A5C]">
       <Navbar
         activeSection={activeSection}
+        isInHero={isInHero}
         onNavigate={handleManualNavigate}
         onEnquireClick={() => navigateToEnquiry()}
       />
