@@ -1,0 +1,824 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand Colours */
+  --color-primary: #264A5C;
+  --color-secondary: #A3D1E8;
+  --color-accent: #CCE4DC;
+
+  /* Typography */
+  --font-primary: 'Nunito Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-primary);
+  }
+
+  body {
+    font-family: var(--font-primary);
+    background-color: var(--color-primary);
+    color: #ffffff;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Lightweight Swimming-Inspired Entrance Animations */
+@keyframes navSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes subtleZoom {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dolphinBob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+@keyframes dolphinJumpArc {
+  0% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-22px) rotate(-18deg) scale(1.12);
+  }
+  65% {
+    transform: translateY(-18px) rotate(14deg) scale(1.08);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes phraseReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgeEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ctaEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bubbleFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.88);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(10px, -110px, 0) scale(1);
+    opacity: 0.5;
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(-8px, -220px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes cursorBubbleRise {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, calc(-50% - 75px)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes waveFlowLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes waveFlowRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes waveVerticalFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes whatsappPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  100% {
+    transform: scale(1.56);
+    opacity: 0;
+  }
+}
+
+@keyframes whatsappBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes underlineDraw {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes galleryFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(3px, -6px, 0);
+  }
+}
+
+@keyframes waterRipple {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleX(0.92);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scaleX(1.08);
+  }
+}
+
+.animate-nav-enter {
+  animation: navSlideDown 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out both;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.animate-fade-up-delay {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+}
+
+.animate-fade-up-actions {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.animate-float-enter {
+  animation: floatEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.animate-video-zoom {
+  animation: subtleZoom 24s ease-in-out infinite;
+}
+
+.animate-dolphin-bob {
+  animation: dolphinBob 1.8s ease-in-out infinite;
+}
+
+.animate-dolphin-jump {
+  animation: dolphinJumpArc 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-phrase-reveal {
+  animation: phraseReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-badge-enter {
+  animation: badgeEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-cta-1 {
+  animation: ctaEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+.animate-cta-2 {
+  animation: ctaEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+
+.animate-cta-3 {
+  animation: ctaEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.54s both;
+}
+
+.animate-bubble-float {
+  animation: bubbleFloat linear infinite;
+}
+
+.animate-cursor-bubble {
+  animation: cursorBubbleRise 1.3s ease-out forwards;
+}
+
+.animate-wave-slow {
+  animation: waveFlowLeft 14s linear infinite;
+}
+
+.animate-wave-medium {
+  animation: waveFlowRight 10s linear infinite;
+}
+
+.animate-wave-fast {
+  animation: waveFlowLeft 7s linear infinite;
+}
+
+.animate-wave-bob {
+  animation: waveVerticalFloat 6s ease-in-out infinite;
+}
+
+.animate-whatsapp-pulse-1 {
+  animation: whatsappPulseRing 2.2s ease-out infinite;
+}
+
+.animate-whatsapp-pulse-2 {
+  animation: whatsappPulseRing 2.2s ease-out 1.1s infinite;
+}
+
+.animate-whatsapp-breathe {
+  animation: whatsappBreathe 2.8s ease-in-out infinite;
+}
+
+@media (max-height: 700px) and (min-width: 1024px) {
+  .compact-viewport-section {
+    padding-top: 5rem;
+    padding-bottom: 1.5rem;
+  }
+}
+
+.animate-underline-draw {
+  transform-origin: left center;
+  animation: underlineDraw 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-gallery-float {
+  animation: galleryFloat 6.5s ease-in-out infinite;
+}
+
+.membership-cards-grid {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .membership-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.animate-water-ripple {
+  animation: waterRipple 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-nav-enter,
+  .animate-fade-in,
+  .animate-fade-up,
+  .animate-fade-up-delay,
+  .animate-fade-up-actions,
+  .animate-float-enter,
+  .animate-video-zoom,
+  .animate-dolphin-bob,
+  .animate-dolphin-jump,
+  .animate-water-ripple,
+  .animate-phrase-reveal,
+  .animate-badge-enter,
+  .animate-cta-1,
+  .animate-cta-2,
+  .animate-cta-3,
+  .animate-bubble-float,
+  .animate-cursor-bubble,
+  .animate-wave-slow,
+  .animate-wave-medium,
+  .animate-wave-fast,
+  .animate-wave-bob,
+  .animate-whatsapp-pulse-1,
+  .animate-whatsapp-pulse-2,
+  .animate-whatsapp-breathe,
+  .animate-underline-draw,
+  .animate-gallery-float {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-primary);
+  }
+
+  body {
+    font-family: var(--font-primary);
+    background-color: var(--color-primary);
+    color: #ffffff;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Lightweight Swimming-Inspired Entrance Animations */
+@keyframes navSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes subtleZoom {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dolphinBob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+@keyframes dolphinJumpArc {
+  0% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-22px) rotate(-18deg) scale(1.12);
+  }
+  65% {
+    transform: translateY(-18px) rotate(14deg) scale(1.08);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes phraseReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgeEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ctaEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bubbleFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.88);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(10px, -110px, 0) scale(1);
+    opacity: 0.5;
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(-8px, -220px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes cursorBubbleRise {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, calc(-50% - 75px)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes waveFlowLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes waveFlowRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes waveVerticalFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes whatsappPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  100% {
+    transform: scale(1.56);
+    opacity: 0;
+  }
+}
+
+@keyframes whatsappBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes underlineDraw {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes galleryFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(3px, -6px, 0);
+  }
+}
+
+@keyframes waterRipple {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleX(0.92);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scaleX(1.08);
+  }
+}
+
+.animate-nav-enter {
+  animation: navSlideDown 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out both;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.animate-fade-up-delay {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+}
+
+.animate-fade-up-actions {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.animate-float-enter {
+  animation: floatEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.animate-video-zoom {
+  animation: subtleZoom 24s ease-in-out infinite;
+}
+
+.animate-dolphin-bob {
+  animation: dolphinBob 1.8s ease-in-out infinite;
+}
+
+.animate-dolphin-jump {
+  animation: dolphinJumpArc 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-phrase-reveal {
+  animation: phraseReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-badge-enter {
+  animation: badgeEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-cta-1 {
+  animation: ctaEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+.animate-cta-2 {
+  animation: ctaEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+
+.animate-cta-3 {
+  animation: ctaEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.54s both;
+}
+
+.animate-bubble-float {
+  animation: bubbleFloat linear infinite;
+}
+
+.animate-cursor-bubble {
+  animation: cursorBubbleRise 1.3s ease-out forwards;
+}
+
+.animate-wave-slow {
+  animation: waveFlowLeft 14s linear infinite;
+}
+
+.animate-wave-medium {
+  animation: waveFlowRight 10s linear infinite;
+}
+
+.animate-wave-fast {
+  animation: waveFlowLeft 7s linear infinite;
+}
+
+.animate-wave-bob {
+  animation: waveVerticalFloat 6s ease-in-out infinite;
+}
+
+.animate-whatsapp-pulse-1 {
+  animation: whatsappPulseRing 2.2s ease-out infinite;
+}
+
+.animate-whatsapp-pulse-2 {
+  animation: whatsappPulseRing 2.2s ease-out 1.1s infinite;
+}
+
+.animate-whatsapp-breathe {
+  animation: whatsappBreathe 2.8s ease-in-out infinite;
+}
+
+@media (max-height: 700px) and (min-width: 1024px) {
+  .compact-viewport-section {
+    padding-top: 5rem;
+    padding-bottom: 1.5rem;
+  }
+}
+
+.animate-underline-draw {
+  transform-origin: left center;
+  animation: underlineDraw 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-gallery-float {
+  animation: galleryFloat 6.5s ease-in-out infinite;
+}
+
+.membership-cards-grid {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .membership-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.animate-water-ripple {
+  animation: waterRipple 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-nav-enter,
+  .animate-fade-in,
+  .animate-fade-up,
+  .animate-fade-up-delay,
+  .animate-fade-up-actions,
+  .animate-float-enter,
+  .animate-video-zoom,
+  .animate-dolphin-bob,
+  .animate-dolphin-jump,
+  .animate-water-ripple,
+  .animate-phrase-reveal,
+  .animate-badge-enter,
+  .animate-cta-1,
+  .animate-cta-2,
+  .animate-cta-3,
+  .animate-bubble-float,
+  .animate-cursor-bubble,
+  .animate-wave-slow,
+  .animate-wave-medium,
+  .animate-wave-fast,
+  .animate-wave-bob,
+  .animate-whatsapp-pulse-1,
+  .animate-whatsapp-pulse-2,
+  .animate-whatsapp-breathe,
+  .animate-underline-draw,
+  .animate-gallery-float {
+    animation: none !important;
+    transition: none !important;
+  }
+}
