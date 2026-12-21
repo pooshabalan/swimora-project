@@ -130,17 +130,23 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
     });
   };
 
+  const formatINR = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  });
+
   const formatPrice = (plan: MembershipPlan) => {
     if (billing === 'monthly') {
       return {
-        amount: `$${plan.monthlyPrice}`,
+        amount: formatINR.format(plan.monthlyPrice),
         period: '/ month',
         isEstimated: false,
       };
     }
     const discountedMonthly = Math.round(plan.monthlyPrice * 0.85);
     return {
-      amount: `$${discountedMonthly}`,
+      amount: formatINR.format(discountedMonthly),
       period: '/ mo · est. annual (15% off)',
       isEstimated: true,
     };

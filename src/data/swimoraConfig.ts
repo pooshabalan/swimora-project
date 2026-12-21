@@ -51,7 +51,7 @@ export const SWIMORA_CONFIG = {
     {
       id: 'aqua-lap-leisure',
       name: 'Aqua Lap & Leisure',
-      monthlyPrice: 89,
+      monthlyPrice: 2999,
       audience: 'For independent swimmers and morning commuters.',
       benefits: [
         'Unlimited 50m and 25m lap swimming.',
@@ -63,7 +63,7 @@ export const SWIMORA_CONFIG = {
     {
       id: 'academy-pro',
       name: 'Academy Pro',
-      monthlyPrice: 169,
+      monthlyPrice: 5999,
       badge: 'MOST POPULAR',
       featured: true,
       audience: 'For stroke mastery and consistent fitness.',
@@ -77,7 +77,7 @@ export const SWIMORA_CONFIG = {
     {
       id: 'elite-squad-masters',
       name: 'Elite Squad & Masters',
-      monthlyPrice: 239,
+      monthlyPrice: 8999,
       audience: 'For triathletes, masters and competitive swimmers.',
       benefits: [
         'Includes all Academy Pro benefits.',
